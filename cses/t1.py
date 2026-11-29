@@ -3,95 +3,71 @@
 #
 # def main():
 #     inp = sys.stdin.buffer.read().split()
-#     INF = 10 ** 9
 #
 #     n = int(inp[0])
 #
-#     l = [(int(inp[2 * i + 1]), int(inp[2 * i + 2]), i) for i in range(n)]
+#     q = []
 #
-#     l.sort(key=lambda x: (x[0], -x[1]))
+#     for i in range(n):
+#         l, r = int(inp[2 * i + 1]), int(inp[2 * i + 2])
 #
-#     suff_min = [INF] * (n + 1)
+#         q.append((l, -1, i))
+#         q.append((r, 1, i))
 #
-#     for i in range(n - 1, -1, -1):
-#         suff_min[i] = min(suff_min[i + 1], l[i][1])
+#     q.sort()
 #
-#     res1 = ['0'] * n
+#     occ = [0] * n
+#     free = list(range(n, 0, -1))
 #
-#     for j in range(n - 1):
-#         a, b, i = l[j]
+#     ans = ['0'] * n
 #
-#         if suff_min[j + 1] <= b:
-#             res1[i] = '1'
+#     mx = 1
 #
-#     pref_max = [0] * (n + 1)
+#     for p, e, i in q:
+#         if -e == 1:
+#             room = free.pop()
+#             occ[i] = room
 #
-#     for i in range(1, n + 1):
-#         pref_max[i] = max(l[i - 1][1], pref_max[i - 1])
+#         else:
+#             room = occ[i]
 #
-#     res2 = ['0'] * n
+#             ans[i] = str(room)
+#             occ[i] = 0
 #
-#     for j in range(n - 1, 0, -1):
-#         a, b, i = l[j]
+#             free.append(room)
 #
-#         if pref_max[j] >= b:
-#             res2[i] = '1'
+#         mx = max(mx, n - len(free))
 #
-#     sys.stdout.write(" ".join(res1) + "\n" + " ".join(res2))
+#     sys.stdout.write(str(mx) + '\n' + " ".join(ans))
 #
 # main()
-
 import sys
 
 def main():
     data = sys.stdin.buffer.read().split()
     n = int(data[0])
-    L = list(map(int, data[1:2*n+1:2]))
-    R = list(map(int, data[2:2*n+2:2]))
+    SH = 18                      # 2^18 > 2*10^5, индекс влезает в младшие биты
+    ev = [0] * (2 * n)
+    for i in range(n):
+        a = int(data[2 * i + 1]); b = int(data[2 * i + 2])
+        ev[2 * i]     = ((2 * a) << SH) | i      # заезд (чётный ключ)
+        ev[2 * i + 1] = ((2 * b + 1) << SH) | i  # выезд (нечётный — после заездов того же дня)
+    ev.sort()
 
-    # сжатие правых концов
-    vals = sorted(set(R))
-    rank = {v: i + 1 for i, v in enumerate(vals)}
-    m = len(vals)
-    rk = [rank[r] for r in R]
+    mask = (1 << SH) - 1
+    ans = [0] * n
+    free = []
+    k = 0
+    for x in ev:
+        i = x & mask
+        if (x >> SH) & 1:        # выезд
+            free.append(ans[i])
+        elif free:               # заезд, есть освободившаяся комната
+            ans[i] = free.pop()
+        else:                    # заезд, нужна новая комната
+            k += 1
+            ans[i] = k
 
-    # сортировка: l по возрастанию, при равных l — r по убыванию
-    order = sorted(range(n), key=lambda i: (L[i], -R[i]))
-
-    contains = [0] * n      # сколько отрезков содержит i-й
-    contained = [0] * n     # во сколько отрезков вложен i-й
-
-    # проход слева направо: кто содержит меня
-    # все предыдущие имеют l <= моего; нужны те, у кого r >= моего
-    tree = [0] * (m + 1)
-    for cnt, i in enumerate(order):
-        k = rk[i] - 1
-        s = 0
-        while k > 0:            # сколько предыдущих с r < моего
-            s += tree[k]
-            k &= k - 1
-        contained[i] = cnt - s
-        k = rk[i]
-        while k <= m:
-            tree[k] += 1
-            k += k & -k
-
-    # проход справа налево: кого содержу я
-    # все последующие имеют l >= моего; нужны те, у кого r <= моего
-    tree = [0] * (m + 1)
-    for i in reversed(order):
-        k = rk[i]
-        s = 0
-        while k > 0:
-            s += tree[k]
-            k &= k - 1
-        contains[i] = s
-        k = rk[i]
-        while k <= m:
-            tree[k] += 1
-            k += k & -k
-
-    sys.stdout.write(' '.join(map(str, contains)) + '\n' +
-                     ' '.join(map(str, contained)) + '\n')
+    sys.stdout.write(str(k) + '\n' + ' '.join(map(str, ans)) + '\n')
 
 main()

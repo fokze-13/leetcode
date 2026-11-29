@@ -1,21 +1,18 @@
-n, k = map(int, input().split())
-a = list(map(int, input().split()))
+from itertools import accumulate
 
-def check(g: int) -> bool:
-    return sum(g // i for i in a) >= k
+n = int(input())
+a = []
+d = []
 
+for _ in range(n):
+    l, r = map(int, input().split())
 
-l = 0
-r = 10**18
+    a.append(l)
+    d.append(r)
 
-mid = (l + r) // 2
+a.sort()
 
-while r - l > 1:
-    if check(mid):
-        r = mid
-    else:
-        l = mid
+r = sum(accumulate(a))
+d_s = sum(d)
 
-    mid = (l + r) // 2
-
-print(r)
+print(d_s - r)

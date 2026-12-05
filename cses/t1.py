@@ -1,27 +1,19 @@
-from collections import defaultdict
-
-n, t = map(int, input().split())
-
+n = int(input())
 a = list(map(int, input().split()))
 
-d = defaultdict(set)
+s = []
+
+ans = []
 
 for i in range(n):
-    for j in range(i + 1, n):
-        d[a[i] + a[j]].add( (i + 1, j + 1) )
+    while s and a[s[-1]] >= a[i]:
+        s.pop()
 
-def find():
-    for i in range(n):
-        for j in range(i + 1, n):
-            if (c := t - a[i] - a[j]) in d:
-                for pair in d[c]:
-                    new = {i + 1, j + 1} | set(pair)
+    if not s:
+        ans.append(0)
+    else:
+        ans.append(s[-1] + 1)
 
-                    if len(new) == 4:
-                        
-                        print(*new)
-                        return
-    print("IMPOSSIBLE")
+    s.append(i)
 
-find()
-
+print(*ans)

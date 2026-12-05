@@ -1,19 +1,32 @@
-n = int(input())
+n, t = map(int, input().split())
 a = list(map(int, input().split()))
 
-s = []
+l = 0
+r = 0
 
-ans = []
+cnt = 0
+s = 0
 
-for i in range(n):
-    while s and a[s[-1]] >= a[i]:
-        s.pop()
+while r < n:
+    if s == t:
+        cnt += 1
 
-    if not s:
-        ans.append(0)
+        s += a[r]
+        r += 1
+    elif s < t:
+        s += a[r]
+
+        r += 1
     else:
-        ans.append(s[-1] + 1)
+        s -= a[l]
 
-    s.append(i)
+        l += 1
 
-print(*ans)
+for i in range(l, n):
+    s -= a[i]
+
+    if s == t:
+        cnt += 1
+        break
+
+print(cnt)

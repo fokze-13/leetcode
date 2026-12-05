@@ -1,18 +1,7 @@
-from itertools import accumulate
-
 n = int(input())
-a = []
-d = []
+a = list(map(int, input().split()))
 
-for _ in range(n):
-    l, r = map(int, input().split())
+s = sum(a)
+m = max(a)
 
-    a.append(l)
-    d.append(r)
-
-a.sort()
-
-r = sum(accumulate(a))
-d_s = sum(d)
-
-print(d_s - r)
+print(max(m * 2, s))

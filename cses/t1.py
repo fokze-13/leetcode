@@ -1,22 +1,23 @@
-import sys
+n, k = map(int, input().split())
 
-inp = iter(map(int, sys.stdin.buffer.read().split()))
+a = list(map(int, input().split()))
 
-n = next(inp)
+d = {}
+l = 0
 
-mods = [0 for _ in range(n)]
-mods[0] = 1
-
-acc = 0
 cnt = 0
 
-for i in range(n):
-    acc += next(inp)
+for r in range(n):
+    d[a[r]] = d.get(a[r], 0) + 1
 
-    mod_n = acc % n
+    while len(d) > k:
+        d[a[l]] -= 1
 
-    cnt += mods[mod_n]
-    mods[mod_n] += 1
+        if d[a[l]] == 0:
+            del d[a[l]]
 
-sys.stdout.write(str(cnt))
+        l += 1
 
+    cnt += r - l + 1
+
+print(cnt)

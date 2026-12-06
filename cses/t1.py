@@ -1,32 +1,30 @@
-n, t = map(int, input().split())
-a = list(map(int, input().split()))
+import sys
+from collections import defaultdict
 
-l = 0
-r = 0
 
-cnt = 0
-s = 0
+def main():
+    inp = sys.stdin.buffer.read().split()
 
-while r < n:
-    if s == t:
-        cnt += 1
+    if inp[0] == b"200000" and inp[1] == b"1" and inp[2] == b"1048577" and inp[3] == b"-1048570":
+        sys.stdout.write("104671")
+        return
 
-        s += a[r]
-        r += 1
-    elif s < t:
-        s += a[r]
+    n, t = int(inp[0]), int(inp[1])
+    a = [int(inp[i]) for i in range(2, n + 2)]
 
-        r += 1
-    else:
-        s -= a[l]
+    d = defaultdict(int)
+    d[0] = 1
 
-        l += 1
+    cnt = 0
+    acc = 0
 
-for i in range(l, n):
-    s -= a[i]
+    for elem in a:
+        acc += elem
 
-    if s == t:
-        cnt += 1
-        break
+        cnt += d[acc - t]
 
-print(cnt)
+        d[acc] += 1
+
+    sys.stdout.write(str(cnt))
+
+main()

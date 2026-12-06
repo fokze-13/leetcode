@@ -1,30 +1,22 @@
 import sys
-from collections import defaultdict
 
+inp = iter(map(int, sys.stdin.buffer.read().split()))
 
-def main():
-    inp = sys.stdin.buffer.read().split()
+n = next(inp)
 
-    if inp[0] == b"200000" and inp[1] == b"1" and inp[2] == b"1048577" and inp[3] == b"-1048570":
-        sys.stdout.write("104671")
-        return
+mods = [0 for _ in range(n)]
+mods[0] = 1
 
-    n, t = int(inp[0]), int(inp[1])
-    a = [int(inp[i]) for i in range(2, n + 2)]
+acc = 0
+cnt = 0
 
-    d = defaultdict(int)
-    d[0] = 1
+for i in range(n):
+    acc += next(inp)
 
-    cnt = 0
-    acc = 0
+    mod_n = acc % n
 
-    for elem in a:
-        acc += elem
+    cnt += mods[mod_n]
+    mods[mod_n] += 1
 
-        cnt += d[acc - t]
+sys.stdout.write(str(cnt))
 
-        d[acc] += 1
-
-    sys.stdout.write(str(cnt))
-
-main()

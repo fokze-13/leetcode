@@ -1,18 +1,26 @@
 t = int(input())
 
 for _ in range(t):
-    s = input()
+    n, s = map(int, input().split())
 
-    if s[-1] == "L":
+    if (n * (n + 1) // 2) > s:
         print(-1)
         continue
 
-    ans = 1
+    offset = (s - (n * (n + 1) // 2)) // n
 
-    for c in reversed(s):
-        if c == "S":
-            ans += ans + 1
+    a = list(range(1 + offset, n + 1 + offset))
+    k = sum(a)
+
+    i = n - 1
+
+    while k < s:
+        a[i] += 1
+        k += 1
+
+        if i > 0:
+            i -= 1
         else:
-            ans += 1
+            i = n - 1
 
-    print(ans)
+    print(*a)

@@ -1,12 +1,18 @@
 t = int(input())
 
 for _ in range(t):
-    n = int(input())
-    a = list(map(int, input().split()))
+    s = input()
 
-    mx = max(a)
+    if s[-1] == "L":
+        print(-1)
+        continue
 
-    if mx in (a[0], a[-1]):
-        print(mx - 1)
-    else:
-        print(mx - 2)
+    ans = 1
+
+    for c in reversed(s):
+        if c == "S":
+            ans += ans + 1
+        else:
+            ans += 1
+
+    print(ans)

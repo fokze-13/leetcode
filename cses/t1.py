@@ -1,30 +1,48 @@
-import sys
+from collections import defaultdict
+import heapq
 
-def main():
-    data = sys.stdin.buffer.read().split()
-    n, m = int(data[0]), int(data[1])
-    w = m + 1
+n, m = map(int, input().split())
 
-    # плоское поле, обнесённое стенами, чтобы не проверять границы
-    g = bytearray(b'#' * w + b'#'.join(data[2:2 + n]) + b'#' * (w + 1))
+g = defaultdict(list)
 
-    WALL = 35  # ord('#')
-    DOT = 46   # ord('.')
-    cnt = 0
-    pos = g.find(b'.')
+for _ in range(m):
+    u, v = map(int, input().split())
 
-    while pos != -1:
-        cnt += 1
-        g[pos] = WALL
-        stack = [pos]
-        while stack:
-            v = stack.pop()
-            for u in (v - 1, v + 1, v - w, v + w):
-                if g[u] == DOT:
-                    g[u] = WALL
-                    stack.append(u)
-        pos = g.find(b'.', pos + 1)
+    u -= 1
+    v -= 1
 
-    print(cnt)
+    g[u].append(v)
+    g[v].append(u)
 
-main()
+dp = [float("inf")] * n
+dp[0] = 0
+
+h = [(0, 0)]
+parent = [-1] * n
+
+while h:
+    d, u = heapq.heappop(h)
+
+    if d > dp[u]:
+        continue
+
+    for v in g[u]:
+        if dp[v] > dp[u] + 1:
+            dp[v] = dp[u] + 1
+            heapq.heappush(h, (dp[v], v))
+            parent[v] = u
+
+if dp[-1] >= float("inf"):
+    print("IMPOSSIBLE")
+else:
+    path = []
+    end = n - 1
+
+    while end != 0:
+        path.append(end + 1)
+
+        end = parent[end]
+
+    path.append(1)
+    print(len(path))
+    print(*reversed(path))
